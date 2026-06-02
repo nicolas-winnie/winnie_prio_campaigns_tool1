@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Winnie — Prio Campaigns Tool</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9e9e9a;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --radius:10px;--radius-sm:6px;
+  --blue:#1a73e8;--blue-bg:#e8f0fe;--blue-text:#1a56c4;
+  --orange:#f37020;--orange-bg:#fff0e6;--orange-text:#c45500;
+  --green:#1e7e34;--green-bg:#e6f4ea;--green-text:#1e7e34;
+  --red-bg:#fce8e8;--red-text:#b91c1c;
+  --yellow-bg:#fff8e1;--yellow-text:#b45309;
+  --purple-bg:#ede9fe;--purple-text:#5b21b6;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code','Courier New',monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#26261f;--bg3:#2e2e26;
+  --text:#f0ede8;--text2:#a8a89e;--text3:#6e6e68;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+  --blue-bg:#0d2a5e;--blue-text:#7aafff;
+  --orange-bg:#3d1e08;--orange-text:#ffaa66;
+  --green-bg:#0d2e14;--green-text:#6bcf82;
+  --red-bg:#2e0d0d;--red-text:#f87171;
+  --yellow-bg:#2d1e00;--yellow-text:#fbbf24;
+  --purple-bg:#2d1b69;--purple-text:#c4b5fd;
+}}
+body{font-family:var(--font);background:var(--bg3);color:var(--text);min-height:100vh;padding:2rem 1rem;}
+.page{max-width:860px;margin:0 auto;}
+h1{font-size:20px;font-weight:600;margin-bottom:.2rem;letter-spacing:-.3px;}
+.page-sub{font-size:13px;color:var(--text2);margin-bottom:1.25rem;}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:1.5rem;background:var(--bg2);border-radius:var(--radius);padding:4px;border:.5px solid var(--border);}
+.tab-btn{flex:1;padding:8px 12px;font-size:13px;font-weight:500;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s;}
+.tab-btn.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* CARDS */
+.card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem;}
+.card-title{font-size:14px;font-weight:600;margin-bottom:.15rem;}
+.card-sub{font-size:12px;color:var(--text2);margin-bottom:1rem;}
+
+/* CONTROLS */
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+.tog{padding:5px 14px;font-size:13px;border-radius:20px;border:.5px solid var(--border2);cursor:pointer;background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s;}
+.tog.g{background:var(--blue);color:#fff;border-color:var(--blue);}
+.tog.b{background:var(--orange);color:#fff;border-color:var(--orange);}
+.cat-pill{padding:4px 12px;font-size:12px;border-radius:20px;border:.5px solid var(--border2);cursor:pointer;background:transparent;color:var(--text2);font-family:var(--font);transition:all .12s;}
+.cat-pill.sel{background:var(--text);color:var(--bg);border-color:var(--text);}
+.cat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-right:2px;}
+.match-pill{padding:4px 12px;font-size:12px;border-radius:20px;border:.5px solid var(--border2);cursor:pointer;background:transparent;color:var(--text2);font-family:var(--font);transition:all .12s;}
+.match-pill.sel{background:var(--blue);color:#fff;border-color:var(--blue);}
+.sep-hint{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;margin-left:auto;}
+.sep-hint.google{background:var(--blue-bg);color:var(--blue-text);}
+.sep-hint.bing{background:var(--orange-bg);color:var(--orange-text);}
+
+/* FORM */
+.flabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+.field-group{display:flex;flex-direction:column;gap:4px;}
+input[type=text],select,textarea{font-size:13px;padding:7px 9px;border-radius:var(--radius-sm);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);width:100%;outline:none;transition:border-color .15s;}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue);}
+textarea{resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:8px;margin-bottom:.85rem;flex-wrap:wrap;align-items:center;}
+.btn{padding:7px 16px;font-size:13px;border-radius:var(--radius-sm);border:.5px solid var(--border2);cursor:pointer;font-family:var(--font);transition:all .15s;}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text);}
+.btn-primary:hover{opacity:.85;}
+.btn-sec{background:transparent;color:var(--text2);}
+.btn-sec:hover{background:var(--bg2);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.badge{display:none;font-size:11px;padding:3px 9px;background:var(--green-bg);color:var(--green-text);border-radius:20px;font-weight:600;}
+.badge.show{display:inline-block;}
+
+/* PREVIEW */
+.preview{font-family:var(--mono);font-size:11px;line-height:1.65;background:var(--bg2);border:.5px solid var(--border);border-radius:var(--radius-sm);padding:12px;max-height:280px;overflow:auto;white-space:pre;color:var(--text2);}
+.preview-ph{color:var(--text3);font-style:italic;font-family:var(--font);font-size:12px;white-space:normal;}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:1.25rem;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:1rem;background:var(--bg2);}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:var(--blue-bg);}
+.upload-zone-icon{font-size:22px;margin-bottom:5px;}
+.upload-zone-title{font-size:13px;font-weight:600;color:var(--text2);}
+.upload-zone-hint{font-size:11px;color:var(--text3);margin-top:3px;}
+.file-loaded{display:none;font-size:12px;padding:7px 12px;border-radius:var(--radius-sm);background:var(--green-bg);color:var(--green-text);margin-bottom:1rem;align-items:center;gap:8px;}
+.file-loaded.show{display:flex;}
+
+/* INFO / WARN */
+.info-box{font-size:11px;line-height:1.6;padding:8px 12px;border-radius:var(--radius-sm);background:var(--blue-bg);color:var(--blue-text);border:.5px solid rgba(26,115,232,.3);margin-bottom:1rem;}
+.warn-box{font-size:11px;line-height:1.6;padding:8px 12px;border-radius:var(--radius-sm);background:var(--yellow-bg);color:var(--yellow-text);border:.5px solid rgba(180,83,9,.25);margin-bottom:1rem;}
+
+/* STAT BOXES */
+.stat-row{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap;}
+.stat-box{flex:1;min-width:110px;padding:10px 14px;border-radius:var(--radius-sm);border:.5px solid var(--border);background:var(--bg2);}
+.stat-val{font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1;margin-bottom:3px;}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+.s-active .stat-val{color:var(--green-text);}
+.s-paused .stat-val{color:var(--yellow-text);}
+.s-create .stat-val{color:var(--red-text);}
+.s-rows   .stat-val{color:var(--blue-text);}
+
+/* CHIPS */
+.cities-header{display:flex;align-items:center;gap:10px;margin-bottom:.85rem;}
+.cities-count{font-size:12px;color:var(--text3);}
+.cities-body{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start;}
+.chips-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+.chips-wrap.collapsed{max-height:76px;overflow:hidden;position:relative;}
+.chips-wrap.collapsed::after{content:'';position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(transparent,var(--bg));pointer-events:none;}
+.chips-toggle{font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;font-family:var(--font);padding:5px 0 0;display:none;align-items:center;gap:3px;}
+.chips-toggle.vis{display:inline-flex;}
+.chips-toggle:hover{text-decoration:underline;}
+.chip{display:inline-flex;align-items:center;font-size:12px;border-radius:20px;border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);overflow:hidden;}
+.chip-label{padding:4px 7px 4px 11px;}
+.chip-state{padding:4px 0;color:var(--text3);}
+.chip-x{display:inline-flex;align-items:center;justify-content:center;width:26px;height:100%;min-height:26px;background:transparent;color:var(--text3);cursor:pointer;font-size:12px;border:none;border-left:.5px solid var(--border);font-family:var(--font);transition:background .1s,color .1s;}
+.chip-x:hover{background:var(--red-bg);color:var(--red-text);}
+.chip-miss{display:inline-flex;font-size:12px;border-radius:20px;padding:3px 11px;border:.5px solid var(--red-text);background:var(--red-bg);color:var(--red-text);font-family:var(--font);}
+.cities-add-panel{display:flex;flex-direction:column;gap:7px;}
+.cities-hint{font-size:11px;color:var(--text3);line-height:1.5;}
+.cities-error{font-size:11px;color:var(--red-text);display:none;}
+.cities-error.show{display:block;}
+.cities-btn-row{display:flex;gap:6px;}
+
+/* MISSING SECTION */
+.missing-section{display:none;margin-bottom:.85rem;}
+.missing-section.show{display:block;}
+.miss-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px;}
+.miss-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow:auto;}
+
+/* COUNTER */
+.ctr-row{display:flex;gap:16px;margin-bottom:.75rem;flex-wrap:wrap;}
+.ctr{font-size:12px;color:var(--text2);}
+.ctr strong{color:var(--text);font-weight:600;}
+
+/* OUTPUT TABS */
+.out-tab{padding:6px 14px;font-size:12px;border:none;border-bottom:2px solid transparent;cursor:pointer;background:transparent;color:var(--text2);font-family:var(--font);font-weight:500;transition:all .12s;margin-bottom:-1px;}
+.out-tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.out-tab:hover:not(.active){color:var(--text);}
+
+@media(max-width:580px){
+  .cities-body{grid-template-columns:1fr;}
+  .tabs{flex-direction:column;}
+  .stat-box{min-width:80px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Winnie — Prio Campaigns</h1>
+  <p class="page-sub">Generador de keywords para campañas prioritarias · Google Ads &amp; Bing/Microsoft Ads</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('diff')">🔍 Generar Ad Groups</button>
+    <button class="tab-btn" onclick="switchTab('newag')">➕ New Ad Groups / KWs</button>
+  </div>
+
+  <!-- ═══════════ TAB 1: GENERAR AD GROUPS ═══════════ -->
+  <div class="tab-panel active" id="tab-diff">
+    <div class="card">
+      <div class="card-title">Generar Ad Groups</div>
+      <div class="card-sub">Cargá el export de la cuenta para ver activos, pausados y faltantes — y generar solo los que hay que crear.</div>
+
+      <div class="info-box">
+        <strong>Google:</strong> exportá ad groups desde Google Ads Editor (UTF-16 TSV). <strong>Bing:</strong> exportá desde Microsoft Advertising Editor (CSV). El tool detecta el formato automáticamente y normaliza variantes de nombres (St. / Saint, Cherry Hill Township → Cherry Hill, etc.).
+      </div>
+
+      <div class="warn-box" id="es-note" style="display:none">
+        ⚠️ <strong>Prio-ES detectada</strong> — esta campaña tiene ciudades en español. El tool la muestra en los stats pero <em>no genera keywords para ES</em>; agregá esa lógica cuando tengas la estructura definida.
+      </div>
+
+      <!-- Upload -->
+      <div class="upload-zone" id="diff-zone"
+        onclick="document.getElementById('diff-file-input').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="event.preventDefault();this.classList.remove('drag');diffHandleFile(event.dataTransfer.files[0])">
+        <div class="upload-zone-icon">📂</div>
+        <div class="upload-zone-title">Arrastrá el export acá o hacé click para seleccionar</div>
+        <div class="upload-zone-hint">Google Ads Editor (UTF-16 TSV) · Bing/Microsoft Ads Editor (CSV)</div>
+        <input type="file" id="diff-file-input" accept=".csv,.tsv,.txt" style="display:none" onchange="diffHandleFile(this.files[0])">
+      </div>
+      <div class="file-loaded" id="diff-loaded">
+        <span>✓</span>
+        <span id="diff-fname" style="font-weight:600"></span>
+        <span id="diff-fstats" style="opacity:.75"></span>
+        <button class="btn btn-sec btn-sm" onclick="diffClearFile()" style="margin-left:auto;padding:3px 8px;font-size:11px;">✕ Quitar</button>
+      </div>
+
+      <!-- Target list -->
+      <div class="field-group" style="margin-bottom:1rem;">
+        <span class="flabel">Lista de ciudades TARGET (una por línea · Ciudad_ESTADO)</span>
+        <textarea id="diff-target" rows="6" placeholder="Martinez_GA&#10;Prior Lake_MN&#10;Cherry Hill_NJ&#10;Saint Paul_MN"></textarea>
+        <span class="cities-hint">Usá el nombre canónico: Cherry Hill (no Township), Saint (no St.).</span>
+      </div>
+
+      <!-- Platform + care + match -->
+      <div class="ctrl-row">
+        <button class="tog g" id="diff-g" onclick="diffPlat('google')">▶ Google</button>
+        <button class="tog"   id="diff-b" onclick="diffPlat('bing')">▶ Bing</button>
+        <span class="sep-hint google" id="diff-hint">Separador: coma · .csv</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="cat-label">Care type:</span>
+        <button class="cat-pill" id="diff-c-infant"    onclick="diffCare('infant')">Infant</button>
+        <button class="cat-pill" id="diff-c-daycare"   onclick="diffCare('daycare')">Daycare</button>
+        <button class="cat-pill" id="diff-c-preschool" onclick="diffCare('preschool')">Preschool</button>
+        <button class="cat-pill sel" id="diff-c-all"   onclick="diffCare('all')">All</button>
+      </div>
+      <div class="ctrl-row">
+        <span class="cat-label">Match:</span>
+        <button class="match-pill sel" id="diff-m-exact"  onclick="diffMatch('exact')">Exact</button>
+        <button class="match-pill"     id="diff-m-phrase" onclick="diffMatch('phrase')">Phrase</button>
+        <button class="match-pill"     id="diff-m-all"    onclick="diffMatch('all')">All</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="diffAnalyze()">▶ Analizar y generar</button>
+        <button class="btn btn-sec" onclick="diffCopy('create')">⎘ Copiar crear</button>
+        <button class="btn btn-sec" onclick="diffDownload('create')">↓ Descargar crear</button>
+        <span class="badge" id="diff-badge">¡Copiado!</span>
+      </div>
+
+      <!-- Stats -->
+      <div id="diff-stats" style="display:none">
+        <div class="stat-row">
+          <div class="stat-box s-active" style="cursor:pointer" onclick="diffShowOutput('activate')" title="Ver lista para activar">
+            <div class="stat-val" id="sn-paused">0</div><div class="stat-lbl">Pausados → Activar</div>
+          </div>
+          <div class="stat-box s-paused" style="cursor:pointer" onclick="diffShowOutput('pause')" title="Ver lista para pausar">
+            <div class="stat-val" id="sn-topaause">0</div><div class="stat-lbl">Activos → Pausar</div>
+          </div>
+          <div class="stat-box s-create">
+            <div class="stat-val" id="sn-create">0</div><div class="stat-lbl">A crear</div>
+          </div>
+          <div class="stat-box" style="background:var(--bg2)">
+            <div class="stat-val" id="sn-active" style="color:var(--text2)">0</div><div class="stat-lbl">Ya activos ✓</div>
+          </div>
+        </div>
+
+        <!-- Output selector tabs -->
+        <div style="display:flex;gap:4px;margin-bottom:10px;border-bottom:.5px solid var(--border);padding-bottom:0;">
+          <button class="out-tab active" id="otab-create"   onclick="diffShowOutput('create')"  >📝 Crear</button>
+          <button class="out-tab"        id="otab-activate" onclick="diffShowOutput('activate')">▶ Activar</button>
+          <button class="out-tab"        id="otab-pause"    onclick="diffShowOutput('pause')"   >⏸ Pausar</button>
+        </div>
+
+        <div class="missing-section" id="diff-miss-sec">
+          <div class="miss-lbl">Ciudades a crear</div>
+          <div class="miss-chips" id="diff-miss-chips"></div>
+        </div>
+
+        <div class="info-box" id="diff-editor-hint" style="display:none"></div>
+
+        <div style="display:flex;gap:8px;margin-bottom:.6rem;">
+          <button class="btn btn-sec btn-sm" onclick="diffCopyActive('create')"   id="diff-copy-create"  >⎘ Copiar</button>
+          <button class="btn btn-sec btn-sm" onclick="diffDlActive()"             id="diff-dl-active"    >↓ Descargar</button>
+          <span class="badge" id="diff-badge2">¡Copiado!</span>
+        </div>
+      </div>
+
+      <div class="preview" id="diff-prev"><span class="preview-ph">Cargá un export y una lista de ciudades, luego hacé click en "Analizar y generar".</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB 2: NEW AD GROUPS / KWs ═══════════ -->
+  <div class="tab-panel" id="tab-newag">
+    <div class="card">
+      <div class="cities-header">
+        <span style="font-size:13px;font-weight:600;">Ciudades</span>
+        <span class="cities-count" id="new-cnt">0 ciudades</span>
+      </div>
+      <div class="cities-body">
+        <div>
+          <div class="chips-wrap" id="new-chips"><span class="preview-ph">Agregá ciudades desde el panel →</span></div>
+          <button class="chips-toggle" id="new-toggle" onclick="toggleNewChips()"></button>
+        </div>
+        <div class="cities-add-panel">
+          <span class="flabel">Agregar ciudades</span>
+          <textarea id="new-ta" rows="5" placeholder="Martinez_GA&#10;Prior Lake_MN&#10;Austin_TX"></textarea>
+          <span class="cities-hint">Una por línea · Ciudad_ESTADO</span>
+          <span class="cities-error" id="new-err"></span>
+          <div class="cities-btn-row">
+            <button class="btn btn-primary btn-sm" onclick="addNewCities()">+ Agregar</button>
+            <button class="btn btn-sec btn-sm" onclick="clearNewCities()" style="color:var(--red-text);">✕ Borrar todas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">New Ad Groups / Keywords</div>
+      <div class="card-sub">Generá keywords para las ciudades cargadas arriba.</div>
+      <div class="ctrl-row">
+        <button class="tog g" id="new-g" onclick="newPlat('google')">▶ Google</button>
+        <button class="tog"   id="new-b" onclick="newPlat('bing')">▶ Bing</button>
+        <span class="sep-hint google" id="new-hint">Separador: coma · .csv</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="cat-label">Care type:</span>
+        <button class="cat-pill" id="new-c-infant"    onclick="newCare('infant')">Infant</button>
+        <button class="cat-pill" id="new-c-daycare"   onclick="newCare('daycare')">Daycare</button>
+        <button class="cat-pill" id="new-c-preschool" onclick="newCare('preschool')">Preschool</button>
+        <button class="cat-pill sel" id="new-c-all"   onclick="newCare('all')">All</button>
+      </div>
+      <div class="ctrl-row">
+        <span class="cat-label">Match:</span>
+        <button class="match-pill sel" id="new-m-exact"  onclick="newMatch('exact')">Exact</button>
+        <button class="match-pill"     id="new-m-phrase" onclick="newMatch('phrase')">Phrase</button>
+        <button class="match-pill"     id="new-m-all"    onclick="newMatch('all')">All</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="newGenerate()">▶ Generar</button>
+        <button class="btn btn-sec" onclick="newCopy()">⎘ Copiar</button>
+        <button class="btn btn-sec" onclick="newDownload()">↓ Descargar</button>
+        <span class="badge" id="new-badge">¡Copiado!</span>
+      </div>
+      <div class="ctr-row" id="new-ctr" style="display:none">
+        <span class="ctr">Ad groups: <strong id="new-ng">0</strong></span>
+        <span class="ctr">Keywords: <strong id="new-nk">0</strong></span>
+      </div>
+      <div class="preview" id="new-prev"><span class="preview-ph">El preview aparece aquí después de generar…</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  STRUCTURE REFERENCE
+//
+//  Google export:  UTF-16 TSV, columns Campaign / Ad Group / ... / Ad Group Status (Enabled|Paused)
+//  Bing export:    UTF-8 CSV,  columns Type / Status (Active|Paused) / Campaign / Ad Group
+//
+//  Google campaigns in account:
+//    Prio-All - Exact          → Infant, Child Care, Daycare  (NO NJ)
+//    Prio-All - Phrase         → Infant, Child Care, Daycare  (NO NJ)
+//    Prio-All - Preschool - Exact → Preschools, Pre-K        (NJ included)
+//    Prio - NJ - All           → Child Care, Daycare, Infant Care  (NJ only, match label = "All")
+//    Prio-ES - Phrase          → Daycare ES  (Spanish, not generated here)
+//
+//  Ad group name format in export:  "City_ST - Care Label - Match"
+//  Care labels in export → our care key:
+//    "Child Care"  → infant   (same ag as Infant Care)
+//    "Infant Care" → infant
+//    "Daycare"     → daycare
+//    "Preschools"  → preschool
+//    "Pre-K"       → prek
+//    "Toddler Care", "Daycare ES", "Montessori" → ignored
+//
+//  NJ special: match label in export is "All" → maps to both exact+phrase
+//
+//  Name normalization (export → canonical):
+//    "Cherry Hill Township" → "Cherry Hill"
+//    "St. X" → "Saint X"   (St. → Saint)
+//    "St X"  → "Saint X"   (but only when St is a prefix abbreviation)
+// ══════════════════════════════════════════════════════════
+
+// ── EXPORT CARE MAP ───────────────────────────────────────
+const EXPORT_CARE = {
+  'child care':  'infant',
+  'infant care': 'infant',
+  'daycare':     'daycare',
+  'preschools':  'preschool',
+  'preschool':   'preschool',
+  'pre-k':       'prek',
+  'pre k':       'prek',
+};
+const EXPORT_IGNORE_CARE = new Set(['toddler care','daycare es','montessori','childcare']);
+
+// ── CAMPAIGN / AG NAMES ───────────────────────────────────
+const PREFIX = 'Prio-All';
+
+function getCampaignName(careType, matchType, platform, isNJ) {
+  if (isNJ) return 'Prio - NJ - All';
+  if (careType === 'prek')      return PREFIX + ' - Preschool - Exact';
+  if (careType === 'preschool') {
+    if (platform === 'google')  return PREFIX + ' - Preschool - Exact';
+    return PREFIX + ' - Preschool - ' + cap(matchType);
+  }
+  return PREFIX + ' - ' + cap(matchType);
+}
+
+const CARE_LABEL = { infant:'Infant', daycare:'Daycare', preschool:'Preschool', prek:'Pre-K' };
+
+function getAdGroupName(city, state, careType, matchType, isNJ) {
+  const ml = isNJ ? 'All' : cap(matchType);
+  return city + '_' + state + ' - ' + CARE_LABEL[careType] + ' - ' + ml;
+}
+
+// ── NAME NORMALIZATION ────────────────────────────────────
+// ONE canonical function applied to BOTH export names AND target city names.
+// Both sides go through this before any comparison — guarantees matches.
+//
+// Rules:
+//   "Cherry Hill Township" → "cherry hill"   (strip Township)
+//   "St. Charles"          → "saint charles" (St. → saint)
+//   "Saint Paul"           → "saint paul"    (already canonical, just lowercase)
+//   "St Louis"             → "saint louis"   (St without dot)
+//   Spaces collapsed, lowercase.
+function canonicalCity(cityName) {
+  let s = cityName.trim();
+  // Strip trailing/standalone "Township" (with optional space before)
+  s = s.replace(/\s*\bTownship\b\s*/gi, ' ').replace(/\s{2,}/g,' ').trim();
+  // "St." → "Saint" (with dot, followed by space or end)
+  s = s.replace(/\bSt\.\s*/gi, 'Saint ').trim();
+  // "St " at word boundary (without dot, e.g. "St Louis") → "Saint "
+  // Be careful: only match "St" as a standalone prefix, not inside other words
+  s = s.replace(/\bSt\b(?=[^a-z]|$)/gi, 'Saint');
+  // Collapse spaces and lowercase
+  s = s.replace(/\s{2,}/g,' ').trim().toLowerCase();
+  return s;
+}
+
+// Build lookup key for export or target: "canonicalcity_state" — all lowercase
+function cityKey(cityName, state) {
+  return canonicalCity(cityName) + '_' + state.toLowerCase();
+}
+
+// Parse "City_ST" string → {city, state, lookupKey}
+// city is kept in original casing for display/generation
+// lookupKey is canonical for matching
+
+// ── KW TABLES ─────────────────────────────────────────────
+const KW = {
+  google:{
+    exact:{
+      infant:[
+        "infant care {city}","infant care {city} {state}","infant care near {city}",
+        "infant childcare {city}","{city} infant care","infant daycare {city}",
+        "childcare {city}","childcare {city} {state}","child care {city}",
+        "child care {city} {state}","childcare near {city}","{city} childcare",
+        "newborn childcare {city}","daycare centers {city}"
+      ],
+      daycare:[
+        "daycare {city}","daycare {city} {state}","daycare near {city}",
+        "{city} daycare","daycare center {city}","daycare centers {city}",
+        "best daycare {city}","top daycare {city}"
+      ],
+      preschool:[
+        "preschool {city}","preschool {city} {state}","preschool near {city}",
+        "{city} preschool","best preschool {city}","top preschool {city}",
+        "preschool programs {city}","local preschool {city}"
+      ],
+      prek:[
+        "pre k {city}","pre k {city} {state}","pre-k {city}","{city} pre k",
+        "pre k near {city}","pre k programs {city}","best pre k {city}"
+      ]
+    },
+    phrase:{
+      infant:[
+        "infant care {city}","infant childcare {city}","{city} infant care",
+        "infant daycare {city}","childcare {city}","child care {city}",
+        "newborn childcare {city}","daycare centers {city}"
+      ],
+      daycare:[
+        "daycare {city}","daycare near {city}","{city} daycare","best daycare {city}",
+        "daycare center {city}","daycare centers {city}","childcare {city}","child care {city}"
+      ],
+      preschool:[
+        "preschool {city}","preschool near {city}","{city} preschool",
+        "best preschool {city}","preschool programs {city}","local preschool {city}"
+      ],
+      prek: null
+    }
+  },
+  bing:{
+    exact:{
+      infant:[
+        "infant care {city}","infant care {city} {state}","infant care near {city}",
+        "infant childcare {city}","{city} infant care","infant daycare {city}",
+        "childcare {city}","childcare {city} {state}","child care {city}",
+        "child care {city} {state}","childcare near {city}","{city} childcare",
+        "newborn childcare {city}","daycare centers {city}"
+      ],
+      daycare:[
+        "daycare {city}","daycare {city} {state}","daycare near {city}",
+        "{city} daycare","daycare center {city}","daycare centers {city}",
+        "best daycare {city}","top daycare {city}"
+      ],
+      preschool:[
+        "preschool {city}","preschool {city} {state}","preschool near {city}",
+        "{city} preschool","best preschool {city}","top preschool {city}",
+        "preschool programs {city}","local preschool {city}"
+      ],
+      prek: null
+    },
+    phrase:{
+      infant:[
+        "infant care {city}","infant childcare {city}","{city} infant care",
+        "infant daycare {city}","childcare {city}","child care {city}"
+        // NO newborn childcare, NO daycare centers in Bing phrase
+      ],
+      daycare:[
+        "daycare {city}","daycare near {city}","{city} daycare","best daycare {city}",
+        "daycare center {city}","daycare centers {city}","childcare {city}","child care {city}"
+      ],
+      preschool:[
+        "preschool {city}","preschool near {city}","{city} preschool",
+        "best preschool {city}","preschool programs {city}","local preschool {city}"
+      ],
+      prek: null
+    }
+  }
+};
+
+// ── HELPERS ───────────────────────────────────────────────
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function parseCityStr(raw){
+  raw = raw.trim();
+  const us = raw.lastIndexOf('_');
+  if (us === -1) return null;
+  const state = raw.slice(us+1).toUpperCase();
+  const city  = raw.slice(0, us).trim();
+  if (!city || state.length !== 2) return null;
+  return { raw: city+'_'+state, city, state, key: cityKey(city, state) };
+}
+
+function parseCitiesText(text){
+  // Skip header line "Location" if present
+  return text.split('\n')
+    .map(l => l.trim())
+    .filter(l => l && l.toLowerCase() !== 'location')
+    .map(l => parseCityStr(l))
+    .filter(Boolean);
+}
+
+function kwText(tmpl, city, state){
+  return tmpl.replace(/{city}/g, city.toLowerCase()).replace(/{state}/g, state.toLowerCase());
+}
+
+function esc(v, sep){
+  if (sep===',' && /[,"\n\t]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function row(cells, sep){ return cells.map(c=>esc(String(c),sep)).join(sep); }
+function flash(id){ const b=document.getElementById(id); b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),2000); }
+function dl(content, fn){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'})); a.download=fn; a.click(); }
+
+function resolveCares(sel, plat){
+  if (sel!=='all') return [sel];
+  return plat==='google' ? ['infant','daycare','preschool','prek'] : ['infant','daycare','preschool'];
+}
+function resolveMatches(sel){ return sel==='all' ? ['exact','phrase'] : [sel]; }
+
+// Build keyword rows for a list of {city,state,isNJ?} objects
+function buildKwRows(platform, cares, matches, cities){
+  const sep = platform==='google' ? ',' : '\t';
+  const hdr = platform==='google'
+    ? ['Campaign','Ad Group','Keyword','Match Type']
+    : ['Campaign','Match Type','Ad Group','Keyword'];
+  const rows = [row(hdr, sep)];
+
+  matches.forEach(match => {
+    cares.forEach(care => {
+      cities.forEach(({city, state, isNJ}) => {
+        // NJ: only infant/daycare, only "All" match — skip prek/preschool for NJ
+        if (isNJ && (care==='prek'||care==='preschool')) return;
+        // NJ uses "All" match label (means both exact+phrase already there)
+        // When generating NJ we always generate once (not per match)
+        if (isNJ && match !== matches[0]) return; // only once for NJ
+        const kws = KW[platform]?.[isNJ?'exact':match]?.[care];
+        if (!kws || !kws.length) return;
+        const campaign = getCampaignName(care, match, platform, isNJ);
+        const ag = getAdGroupName(city, state, care, match, isNJ);
+        const ml = isNJ ? 'All' : cap(match);
+        kws.forEach(tmpl => {
+          const kw = kwText(tmpl, city, state);
+          if (platform==='google') rows.push(row([campaign, ag, kw, ml], sep));
+          else                     rows.push(row([campaign, ml, ag, kw], sep));
+        });
+      });
+    });
+  });
+  return rows;
+}
+
+// ══════════════════════════════════════════════════════════
+//  EXPORT PARSER
+//  Returns Map: normalizedKey → { care, match, status }
+//  normalizedKey = "city_ST|care|match"  (match = 'exact'|'phrase'|'all')
+// ══════════════════════════════════════════════════════════
+function parseExportAgName(agName){
+  const orig = agName.trim();
+  const m = orig.match(/^(.+?_[A-Z]{2})\s+-\s+(.+?)\s+-\s+(\w+(?:\s+\w+)?)$/i);
+  if (!m) return null;
+  const cityRaw   = m[1].trim();
+  const careLabel = m[2].trim().toLowerCase();
+  const matchLabel= m[3].trim().toLowerCase();
+  if (EXPORT_IGNORE_CARE.has(careLabel)) return null;
+  const care = EXPORT_CARE[careLabel];
+  if (!care) return null;
+  const match = ['exact','phrase','all'].includes(matchLabel) ? matchLabel : null;
+  if (!match) return null;
+  const lastUs = cityRaw.lastIndexOf('_');
+  if (lastUs === -1) return null;
+  const exportState = cityRaw.slice(lastUs+1).toUpperCase();
+  const exportCity  = cityRaw.slice(0, lastUs).trim();
+  const normKey = cityKey(exportCity, exportState);
+  return { normKey, care, match, agName: orig };
+}
+
+// ── DETECT FORMAT ─────────────────────────────────────────
+// Returns { platform:'google'|'bing', rows:[], agIdx, statusIdx, typeIdx }
+function detectAndParse(text){
+  // Google: UTF-16 TSV with "Ad Group Status" column header, no "Type" column
+  // Bing:   CSV with "Type" column
+  const isUtf16Like = text.charCodeAt(0) === 0xFEFF; // BOM sometimes present
+  // Detect by separator: tab = Google/Bing TSV, comma = Bing CSV
+  const firstLine = text.split('\n')[0];
+  const sep = firstLine.includes('\t') ? '\t' : ',';
+
+  const lines = text.split('\n').map(l=>l.trim().replace(/\r$/,'')).filter(Boolean);
+  if (lines.length < 2) return null;
+
+  function parseLine(l){
+    if (sep==='\t') return l.split('\t');
+    const res=[]; let cur='', inQ=false;
+    for(let i=0;i<l.length;i++){
+      const c=l[i];
+      if(c==='"'){inQ=!inQ;}
+      else if(c===','&&!inQ){res.push(cur);cur='';}
+      else cur+=c;
+    }
+    res.push(cur);
+    return res;
+  }
+
+  const headers = parseLine(lines[0]).map(h=>h.trim().toLowerCase());
+  const agIdx     = headers.indexOf('ad group');
+  const campIdx   = headers.indexOf('campaign');
+  const typeIdx   = headers.indexOf('type');
+  const statusIdx = headers.indexOf('ad group status'); // Google
+  const bStatusIdx= headers.indexOf('status');          // Bing
+
+  // Google: has "ad group status" column, no "type" column (or type is not first meaningful col)
+  const isGoogle = statusIdx !== -1;
+  const platform = isGoogle ? 'google' : 'bing';
+
+  if (agIdx === -1) return null;
+
+  const parsedRows = [];
+  let hasES = false;
+
+  for(let i=1;i<lines.length;i++){
+    const cols = parseLine(lines[i]);
+
+    // Bing: only process "Ad Group" type rows
+    if (!isGoogle && typeIdx !== -1) {
+      const t = (cols[typeIdx]||'').trim().toLowerCase();
+      if (t !== 'ad group') continue;
+    }
+
+    const agName = (cols[agIdx]||'').trim();
+    if (!agName) continue;
+
+    // Detect ES rows
+    if (agName.includes(' ES - ')) { hasES = true; continue; }
+
+    // Status
+    let status = 'active';
+    if (isGoogle && statusIdx !== -1) {
+      status = (cols[statusIdx]||'').trim().toLowerCase() === 'enabled' ? 'active' : 'paused';
+    } else if (!isGoogle && bStatusIdx !== -1) {
+      status = (cols[bStatusIdx]||'').trim().toLowerCase() === 'active' ? 'active' : 'paused';
+    }
+
+    const parsed = parseExportAgName(agName);
+    if (!parsed) continue;
+    parsedRows.push({ ...parsed, status });
+  }
+
+  return { platform, parsedRows, hasES };
+}
+
+// ══════════════════════════════════════════════════════════
+//  TAB 1: GENERAR AD GROUPS
+// ══════════════════════════════════════════════════════════
+let diffP = 'google', diffCareSel = 'all', diffMatchSel = 'exact';
+let diffOut = '';
+// Map: normKey|care|match → 'active'|'paused'
+let exportMap = new Map();
+
+function diffPlat(p){
+  diffP=p;
+  document.getElementById('diff-g').className='tog'+(p==='google'?' g':'');
+  document.getElementById('diff-b').className='tog'+(p==='bing'?' b':'');
+  const h=document.getElementById('diff-hint');
+  h.className='sep-hint '+p;
+  h.textContent=p==='google'?'Separador: coma · .csv':'Separador: TAB · .txt';
+}
+function diffCare(k){
+  diffCareSel=k;
+  ['infant','daycare','preschool','all'].forEach(c=>
+    document.getElementById('diff-c-'+c).className='cat-pill'+(c===k?' sel':''));
+}
+function diffMatch(k){
+  diffMatchSel=k;
+  ['exact','phrase','all'].forEach(m=>
+    document.getElementById('diff-m-'+m).className='match-pill'+(m===k?' sel':''));
+}
+
+function diffHandleFile(file){
+  if(!file) return;
+  // Try UTF-16 first, fallback to UTF-8
+  const tryParse = (text) => {
+    if (text.charCodeAt(0)===0xFEFF) text=text.slice(1); // strip BOM
+    const result = detectAndParse(text);
+    if (!result) { alert('No se pudo parsear el archivo. Verificá que sea un export de Ads Editor.'); return; }
+
+    exportMap = new Map();
+    exportAgNames = new Map();
+    result.parsedRows.forEach(({normKey, care, match, status, agName}) => {
+      // "All" match in NJ → register as both exact and phrase
+      const matches = match==='all' ? ['exact','phrase'] : [match];
+      matches.forEach(m => {
+        const k = normKey+'|'+care+'|'+m;
+        exportMap.set(k, status);
+        exportAgNames.set(k, agName);
+      });
+    });
+
+    document.getElementById('diff-fname').textContent = file.name;
+    document.getElementById('diff-fstats').textContent =
+      '· '+result.parsedRows.length+' ad groups cargados · plataforma detectada: '+result.platform.toUpperCase();
+    document.getElementById('diff-loaded').classList.add('show');
+    document.getElementById('diff-zone').style.display='none';
+    document.getElementById('es-note').style.display = result.hasES ? '' : 'none';
+
+    // Auto-set platform
+    if(result.platform==='google') diffPlat('google');
+    else diffPlat('bing');
+  };
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    let text = e.target.result;
+    // strip UTF-16 BOM if present
+    if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+    tryParse(text);
+  };
+  // Read as UTF-16 if Google, else UTF-8 — we try UTF-16 first
+  reader.readAsText(file, 'UTF-16LE');
+  reader.onerror = () => {
+    const r2 = new FileReader();
+    r2.onload = e2 => tryParse(e2.target.result);
+    r2.readAsText(file, 'UTF-8');
+  };
+}
+
+function diffClearFile(){
+  exportMap = new Map();
+  document.getElementById('diff-loaded').classList.remove('show');
+  document.getElementById('diff-zone').style.display='';
+  document.getElementById('diff-file-input').value='';
+  document.getElementById('es-note').style.display='none';
+}
+
+// ── DIFF STATE ────────────────────────────────────────────
+let diffOutputs = { create: '', activate: '', pause: '' };
+let diffActiveTab = 'create';
+
+// For the export: we also need to track which ag names in the export
+// correspond to target cities (for activate list) vs non-target (for pause list)
+// exportAgNames: Map from exportKey → original ag name string (as it appears in export)
+let exportAgNames = new Map();
+
+function diffAnalyze(){
+  const targetCities = parseCitiesText(document.getElementById('diff-target').value);
+  if(targetCities.length===0){ alert('Ingresá al menos una ciudad en la lista target.'); return; }
+
+  const cares   = resolveCares(diffCareSel, diffP);
+  const matches = resolveMatches(diffMatchSel);
+
+  // Build target lookup set (canonical keys)
+  const targetKeySet = new Set(targetCities.map(c => c.key));
+
+  let nAlreadyActive = 0;
+  const toCreate   = []; // missing from export entirely
+  const toActivate = []; // in export as paused, city is in target
+  const toPause    = []; // in export as active, city NOT in target
+
+  // --- PASS 1: check each target city × care × match combo ---
+  targetCities.forEach(({city, state, key}) => {
+    const isNJ = state === 'NJ';
+    cares.forEach(care => {
+      const effectiveMatches = isNJ && (care==='infant'||care==='daycare')
+        ? ['exact','phrase'] : matches;
+
+      effectiveMatches.forEach(match => {
+        if(care==='prek' && match==='phrase') return;
+        if(diffP==='bing' && care==='prek') return;
+        const kws = KW[diffP]?.[match]?.[care];
+        if(!kws) return;
+
+        const exportKey = key+'|'+care+'|'+match;
+        const status = exportMap.get(exportKey);
+        const agName = exportAgNames.get(exportKey);
+
+        if(status==='active'){
+          nAlreadyActive++;
+        } else if(status==='paused'){
+          // Only add once per NJ city (All covers both exact+phrase)
+          if(isNJ && (care==='infant'||care==='daycare') && match==='phrase') return;
+          if(agName) toActivate.push(agName);
+        } else {
+          // Not in export at all → create
+          if(isNJ && (care==='infant'||care==='daycare') && match==='phrase') return;
+          toCreate.push({city, state, isNJ: isNJ && (care==='infant'||care==='daycare')});
+        }
+      });
+    });
+  });
+
+  // --- PASS 2: find active ag in export whose city is NOT in target → pause ---
+  // We iterate all active entries in exportMap
+  exportMap.forEach((status, exportKey) => {
+    if(status !== 'active') return;
+    // exportKey = "canonical_city_state|care|match"
+    // Extract city key part (everything before first |)
+    const pipeIdx = exportKey.indexOf('|');
+    const cityPartKey = exportKey.slice(0, pipeIdx); // e.g. "prior lake_mn"
+    if(!targetKeySet.has(cityPartKey)){
+      const agName = exportAgNames.get(exportKey);
+      if(agName) toPause.push(agName);
+    }
+  });
+
+  // --- DEDUPE ---
+  const uniqueCreate = [];
+  const seenCreate = new Set();
+  toCreate.forEach(c => {
+    const k = c.city+'_'+c.state+'|'+(c.isNJ?'nj':'non');
+    if(!seenCreate.has(k)){ seenCreate.add(k); uniqueCreate.push(c); }
+  });
+
+  const uniqueActivate = [...new Set(toActivate)].sort();
+  const uniquePause    = [...new Set(toPause)].sort();
+
+  // Chip display for "to create"
+  const chipCreate = [];
+  const seenChip = new Set();
+  uniqueCreate.forEach(c => {
+    const k = c.city+'_'+c.state;
+    if(!seenChip.has(k)){ seenChip.add(k); chipCreate.push(c); }
+  });
+
+  // --- GENERATE CREATE OUTPUT ---
+  const toCreateNJ    = uniqueCreate.filter(c => c.isNJ);
+  const toCreateNonNJ = uniqueCreate.filter(c => !c.isNJ);
+  const rowsNonNJ = toCreateNonNJ.length ? buildKwRows(diffP, cares, matches, toCreateNonNJ) : [];
+  const rowsNJ    = toCreateNJ.length    ? buildKwRows(diffP, cares, matches, toCreateNJ)    : [];
+  let createRows = [];
+  if(rowsNonNJ.length) createRows = rowsNonNJ;
+  if(rowsNJ.length)    createRows = createRows.length ? [...createRows,...rowsNJ.slice(1)] : rowsNJ;
+
+  diffOutputs.create   = createRows.join('\n');
+  // Activate / Pause: one ag name per line — for pasting into editor filter
+  diffOutputs.activate = uniqueActivate.join('\n');
+  diffOutputs.pause    = uniquePause.join('\n');
+
+  // --- UPDATE UI ---
+  document.getElementById('sn-active').textContent   = nAlreadyActive;
+  document.getElementById('sn-paused').textContent   = uniqueActivate.length;
+  document.getElementById('sn-topaause').textContent = uniquePause.length;
+  document.getElementById('sn-create').textContent   = chipCreate.length;
+  document.getElementById('diff-stats').style.display = 'block';
+
+  // Missing chips
+  const mc = document.getElementById('diff-miss-chips');
+  const ms = document.getElementById('diff-miss-sec');
+  mc.innerHTML='';
+  if(chipCreate.length){
+    chipCreate.forEach(({city,state})=>{
+      const c=document.createElement('span'); c.className='chip-miss';
+      c.textContent=city+' '+state; mc.appendChild(c);
+    });
+    ms.classList.add('show');
+  } else { ms.classList.remove('show'); }
+
+  diffShowOutput('create');
+}
+
+function diffShowOutput(tab){
+  diffActiveTab = tab;
+  ['create','activate','pause'].forEach(t=>{
+    document.getElementById('otab-'+t).className='out-tab'+(t===tab?' active':'');
+  });
+
+  const hint = document.getElementById('diff-editor-hint');
+  const prev = document.getElementById('diff-prev');
+
+  if(tab==='create'){
+    hint.style.display='none';
+    prev.textContent = diffOutputs.create || '✓ Nada que crear.';
+  } else if(tab==='activate'){
+    hint.style.display = diffOutputs.activate ? '' : 'none';
+    hint.textContent = '📋 Pegá estos nombres en el filtro "Ad Group" del Editor → seleccioná todos → cambiá estado a Enabled.';
+    prev.textContent = diffOutputs.activate || '✓ No hay ad groups pausados para activar.';
+  } else {
+    hint.style.display = diffOutputs.pause ? '' : 'none';
+    hint.textContent = '📋 Pegá estos nombres en el filtro "Ad Group" del Editor → seleccioná todos → cambiá estado a Paused.';
+    prev.textContent = diffOutputs.pause || '✓ No hay ad groups activos para pausar.';
+  }
+}
+
+function diffCopyActive(){
+  const out = diffOutputs[diffActiveTab];
+  if(out) navigator.clipboard.writeText(out).then(()=>flash('diff-badge2'));
+}
+function diffDlActive(){
+  const out = diffOutputs[diffActiveTab];
+  if(!out) return;
+  const ext = diffP==='google'?'csv':'txt';
+  const names = {create:'prio_crear', activate:'prio_activar', pause:'prio_pausar'};
+  dl(out, names[diffActiveTab]+'.'+ext);
+}
+// Legacy stubs (buttons in old markup gone, but keep for safety)
+function diffCopy(){ diffCopyActive(); }
+function diffDownload(){ diffDlActive(); }
+
+// ══════════════════════════════════════════════════════════
+//  TAB 2: NEW AD GROUPS / KWs
+// ══════════════════════════════════════════════════════════
+let newCities=[], newP='google', newCareSel='all', newMatchSel='exact';
+let newOut='', newExpanded=false;
+const CHIPS_THRESHOLD = 15;
+
+function addNewCities(){
+  const ta=document.getElementById('new-ta');
+  const err=document.getElementById('new-err');
+  err.className='cities-error';
+  const lines=ta.value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return;
+  const bad=[],dupes=[],added=[];
+  lines.forEach(raw=>{
+    const p=parseCityStr(raw);
+    if(!p){bad.push(raw);return;}
+    if(newCities.find(c=>c.key===p.key)){dupes.push(p.raw);return;}
+    newCities.push(p);added.push(p.raw);
+  });
+  ta.value='';
+  renderNewChips();
+  const msgs=[];
+  if(added.length)  msgs.push(added.length+' agregada'+(added.length>1?'s':'')+'.');
+  if(dupes.length)  msgs.push(dupes.length+' duplicada'+(dupes.length>1?'s':'')+'.');
+  if(bad.length)    msgs.push('Formato incorrecto: '+bad.join(', '));
+  if(msgs.length)   {err.textContent=msgs.join(' ');err.className='cities-error show';}
+}
+function clearNewCities(){ newCities=[]; renderNewChips(); }
+function removeNewCity(i){ newCities.splice(i,1); renderNewChips(); }
+function toggleNewChips(){ newExpanded=!newExpanded; renderNewChips(); }
+
+function renderNewChips(){
+  const wrap=document.getElementById('new-chips');
+  const tog=document.getElementById('new-toggle');
+  const cnt=document.getElementById('new-cnt');
+  wrap.innerHTML='';
+  if(!newCities.length){
+    wrap.innerHTML='<span class="preview-ph">Agregá ciudades desde el panel →</span>';
+    wrap.className='chips-wrap';
+    tog.classList.remove('vis');
+  } else {
+    newCities.forEach(({city,state},i)=>{
+      const chip=document.createElement('span');
+      chip.className='chip';
+      chip.innerHTML=`<span class="chip-label">${city}</span><span class="chip-state">&nbsp;${state}</span><button class="chip-x" onclick="removeNewCity(${i})" title="Eliminar">✕</button>`;
+      wrap.appendChild(chip);
+    });
+    if(newCities.length>CHIPS_THRESHOLD){
+      tog.classList.add('vis');
+      if(!newExpanded){
+        wrap.className='chips-wrap collapsed';
+        tog.textContent='▾ Ver todas las '+newCities.length+' ciudades';
+      } else {
+        wrap.className='chips-wrap';
+        tog.textContent='▴ Minimizar';
+      }
+    } else {
+      wrap.className='chips-wrap';
+      tog.classList.remove('vis');
+      newExpanded=false;
+    }
+  }
+  cnt.textContent=newCities.length+(newCities.length===1?' ciudad':' ciudades');
+}
+
+function newPlat(p){
+  newP=p;
+  document.getElementById('new-g').className='tog'+(p==='google'?' g':'');
+  document.getElementById('new-b').className='tog'+(p==='bing'?' b':'');
+  const h=document.getElementById('new-hint');
+  h.className='sep-hint '+p;
+  h.textContent=p==='google'?'Separador: coma · .csv':'Separador: TAB · .txt';
+}
+function newCare(k){
+  newCareSel=k;
+  ['infant','daycare','preschool','all'].forEach(c=>
+    document.getElementById('new-c-'+c).className='cat-pill'+(c===k?' sel':''));
+}
+function newMatch(k){
+  newMatchSel=k;
+  ['exact','phrase','all'].forEach(m=>
+    document.getElementById('new-m-'+m).className='match-pill'+(m===k?' sel':''));
+}
+
+function newGenerate(){
+  if(!newCities.length){alert('Agregá al menos una ciudad antes de generar.');return;}
+  const cares  =resolveCares(newCareSel, newP);
+  const matches=resolveMatches(newMatchSel);
+  const njCities    = newCities.filter(c=>c.state==='NJ').map(c=>({...c,isNJ:true}));
+  const nonNjCities = newCities.filter(c=>c.state!=='NJ');
+  const rows1 = nonNjCities.length ? buildKwRows(newP, cares, matches, nonNjCities) : [];
+  const rows2 = njCities.length    ? buildKwRows(newP, cares, matches, njCities) : [];
+  let allRows=[];
+  if(rows1.length) allRows=rows1;
+  if(rows2.length) allRows=allRows.length ? [...allRows,...rows2.slice(1)] : rows2;
+  newOut=allRows.join('\n');
+  const agSet=new Set();
+  allRows.slice(1).forEach(r=>{
+    const s=newP==='google'?',':'\t';
+    const p=r.split(s);
+    agSet.add((p[0]||'')+'|'+(p[1]||''));
+  });
+  document.getElementById('new-prev').textContent=newOut;
+  document.getElementById('new-ng').textContent=agSet.size;
+  document.getElementById('new-nk').textContent=allRows.length-1;
+  document.getElementById('new-ctr').style.display='flex';
+}
+function newCopy(){ if(newOut) navigator.clipboard.writeText(newOut).then(()=>flash('new-badge')); }
+function newDownload(){ if(newOut) dl(newOut,'prio_new_adgroups.'+(newP==='google'?'csv':'txt')); }
+
+// ── TAB SWITCH ────────────────────────────────────────────
+function switchTab(id){
+  ['diff','newag'].forEach((t,i)=>{
+    document.querySelectorAll('.tab-btn')[i].className='tab-btn'+(t===id?' active':'');
+    document.getElementById('tab-'+t).className='tab-panel'+(t===id?' active':'');
+  });
+}
+</script>
+</body>
+</html>
